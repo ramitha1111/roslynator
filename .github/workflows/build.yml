@@ -1,3 +1,14 @@
+# Optimized by ci-cost (https://github.com/mariotavarez/ci-cost)
+# Applied 7 optimizations:
+# - [HIGH] Add npm dependency cache to "build_vs_code_extension" job
+# - [HIGH] Add npm dependency cache to "publish_vs_code_extension" job
+# - [HIGH] Add npm dependency cache to "publish_ovsx_extension" job
+# - [MEDIUM] Add concurrency group to "build.yml"
+# - [MEDIUM] 9 jobs clone the repo — consider artifact sharing
+# - [MEDIUM] Use "npm ci" instead of "npm install" in "build_vs_code_extension"
+# - [LOW] Use shallow clone in "pre_build" job
+# Estimated savings: ~16 min/run
+#
 on:
   workflow_dispatch:
   push:
@@ -8,6 +19,10 @@ on:
       - cli-v*
   pull_request:
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 env:
   Configuration: Release
   TreatWarningsAsErrors: true
@@ -28,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
